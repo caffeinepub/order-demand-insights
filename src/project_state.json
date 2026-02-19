@@ -1,0 +1,431 @@
+{
+  "schemaVersion": "1.0.0",
+  "projectStateVersion": 29,
+  "summary": "App to track order amounts and provide price-demand analytics with frequency counts, graphs, comparisons, and a user-selectable custom date range (from–to), plus a selectable order category/type (e.g., Sales vs Fashion) used for filtering and category-wise analytics.",
+  "architectural_notes": [
+    "Capture order entries with date, time, and amount; run aggregation to compute frequency by exact price and grouped price ranges; support time-based rollups (daily/weekly/monthly).",
+    "Support arbitrary user-selected date-range filtering (from/to) for listing orders and computing analytics; ensure graphs update based on selected range.",
+    "User has provided an app logo asset to apply in the UI branding (header/logo placement per existing branding feature).",
+    "Extend order schema to include a category/type (e.g., Sales/Fashion); analytics endpoints and dashboards must support filtering/aggregations by this category and display a category comparison (which is booked more) including a graph.",
+    "Order type/category labels should be configurable; update UI and analytics to display \"Services\" and \"Fashion Items\" instead of \"Sales\" and \"Fashion\" while keeping underlying filtering consistent."
+  ],
+  "known_issues": [
+    "Order creation/add flow is failing when attempting to add a new order entry (user reports add order fails).",
+    "User reports an error is appearing and the \"upload/add data\" option (order upload/add entry UI) is not showing/available.",
+    "User reports an error showing under the \"Time Period\" section/selector on the dashboard (time period ke niche error).",
+    "User reports an error message appears under the \"Order Types\" / \"All Types\" filter/selector in the analytics dashboard."
+  ],
+  "isFixRequest": true,
+  "existing_features": [
+    {
+      "id": "feature-build-a-frontend-order-entry-flow-that-lets-the-user-add-an-order-by-selecting-date-time-and-entering-order-amount-inr-display-a-table-list-of-recent-orders-with-ability-to-delete-an-entry-and-basic-validation-amount-must-be-positive",
+      "title": "Build a frontend order entry flow that lets the user add an order by selecting date, time, and entering order amount (INR). Display a table/list of recent orders with ability to delete an entry and basic validation (amount must be positive).",
+      "reqIds": [
+        "REQ-3"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-create-a-frontend-analytics-dashboard-that-displays-most-ordered-amount-mode-frequency-breakdown-best-price-range-highest-bucket-peak-day-and-peak-time-window-include-controls-to-view-analytics-for-today-this-week-last-week-comparison-and-month-comparison",
+      "title": "Create a frontend analytics dashboard that displays: Most Ordered Amount (mode), frequency breakdown, Best Price Range (highest bucket), Peak Day, and Peak Time window. Include controls to view analytics for: today, this week, last week comparison, and month comparison.",
+      "reqIds": [
+        "REQ-4"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-render-two-charts-in-the-dashboard-1-price-vs-number-of-orders-exact-amount-on-x-count-on-y-and-2-price-range-demand-range-buckets-on-x-count-on-y-charts-must-update-automatically-when-orders-are-added-deleted-or-when-the-selected-time-scope-changes",
+      "title": "Render two charts in the dashboard: (1) 'Price vs Number of Orders' (exact amount on X, count on Y) and (2) 'Price Range Demand' (range buckets on X, count on Y). Charts must update automatically when orders are added/deleted or when the selected time scope changes.",
+      "reqIds": [
+        "REQ-5"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-implement-frontend-data-fetching-and-caching-using-react-query-for-orders-and-analytics-including-loading-and-error-states-and-ensure-ui-stays-consistent-after-mutations-add-delete-by-invalidating-refetching-relevant-queries",
+      "title": "Implement frontend data fetching and caching using React Query for orders and analytics, including loading and error states, and ensure UI stays consistent after mutations (add/delete) by invalidating/refetching relevant queries.",
+      "reqIds": [
+        "REQ-6"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-define-and-apply-a-coherent-visual-theme-across-the-app-colors-typography-spacing-and-component-styling-appropriate-for-a-business-analytics-tool-and-use-it-consistently-across-the-order-entry-screen-list-and-dashboard",
+      "title": "Define and apply a coherent visual theme across the app (colors, typography, spacing, and component styling) appropriate for a business analytics tool, and use it consistently across the order entry screen, list, and dashboard.",
+      "reqIds": [
+        "REQ-7"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-add-a-custom-date-range-from-to-control-on-the-analytics-dashboard-so-users-can-choose-the-start-and-end-date-time-for-the-data-they-want-to-view-and-update-all-kpi-cards-and-both-charts-to-reflect-only-the-orders-within-the-selected-range",
+      "title": "Add a custom date-range (From/To) control on the Analytics Dashboard so users can choose the start and end date-time for the data they want to view, and update all KPI cards and both charts to reflect only the orders within the selected range.",
+      "reqIds": [
+        "REQ-8"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-update-order-listing-data-access-so-the-frontend-can-request-orders-for-a-specific-date-time-range-from-to-to-support-the-custom-range-filter-without-requiring-the-client-to-always-load-the-entire-dataset",
+      "title": "Update order listing data access so the frontend can request orders for a specific date-time range (From/To) to support the custom range filter without requiring the client to always load the entire dataset.",
+      "reqIds": [
+        "REQ-9"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-apply-app-branding-updates-across-the-ui-set-the-app-name-to-zenture-data-and-display-the-provided-logo-in-the-header-update-page-title-and-footer-branding-text-to-match",
+      "title": "Apply app branding updates across the UI: set the app name to \"Zenture Data\" and display the provided logo in the header; update page title and footer branding text to match.",
+      "reqIds": [
+        "REQ-10"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-add-a-new-analytics-metric-that-groups-orders-by-calendar-date-based-on-each-order-timestamp-and-counts-the-number-of-orders-per-date-for-the-currently-selected-dashboard-period-time-scope-or-custom-from-to-range",
+      "title": "Add a new analytics metric that groups orders by calendar date (based on each order timestamp) and counts the number of orders per date for the currently selected dashboard period (time scope or custom From/To range).",
+      "reqIds": [
+        "REQ-11"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-create-a-new-date-vs-orders-chart-component-and-render-it-on-the-analytics-dashboard-to-visualize-the-number-of-orders-per-date-trend-over-time-for-the-currently-selected-period",
+      "title": "Create a new \"Date vs Orders\" chart component and render it on the Analytics Dashboard to visualize the number of orders per date (trend over time) for the currently selected period.",
+      "reqIds": [
+        "REQ-12"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-update-the-analytics-dashboard-layout-to-accommodate-the-additional-date-vs-orders-chart-alongside-the-existing-charts-without-breaking-responsiveness",
+      "title": "Update the Analytics Dashboard layout to accommodate the additional \"Date vs Orders\" chart alongside the existing charts without breaking responsiveness.",
+      "reqIds": [
+        "REQ-13"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-improve-the-frontend-add-order-failure-handling-to-show-a-clear-english-error-message-that-includes-the-underlying-error-details-when-available-instead-of-always-showing-a-generic-message-so-the-user-can-report-actionable-error-text",
+      "title": "Improve the frontend Add Order failure handling to show a clear, English error message that includes the underlying error details (when available) instead of always showing a generic message, so the user can report actionable error text.",
+      "reqIds": [
+        "REQ-16"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-ensure-react-query-caches-are-refreshed-consistently-after-a-successful-add-so-that-all-orders-views-and-analytics-views-that-depend-on-orders-reflect-the-new-order-without-requiring-a-manual-refresh-including-any-date-range-scoped-queries",
+      "title": "Ensure React Query caches are refreshed consistently after a successful add so that all Orders views and Analytics views that depend on Orders reflect the new order without requiring a manual refresh (including any date-range scoped queries).",
+      "reqIds": [
+        "REQ-17"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-add-a-new-top-level-navigation-tab-labeled-services-alongside-the-existing-dashboard-and-orders-tabs-and-make-it-selectable-within-the-current-tabbed-layout",
+      "title": "Add a new top-level navigation tab labeled \"Services\" alongside the existing \"Dashboard\" and \"Orders\" tabs, and make it selectable within the current tabbed layout.",
+      "reqIds": [
+        "REQ-20"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-create-a-new-services-view-for-the-services-tab-that-displays-two-service-cards-sales-and-fashion-with-clear-english-headings-and-short-english-descriptions",
+      "title": "Create a new Services view for the \"Services\" tab that displays two service cards: \"Sales\" and \"Fashion\", with clear English headings and short English descriptions.",
+      "reqIds": [
+        "REQ-21"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-replace-the-current-top-tab-navigation-dashboard-orders-services-with-a-left-side-navigation-sidebar-so-the-user-can-switch-between-sections-from-the-side",
+      "title": "Replace the current top tab navigation (Dashboard / Orders / Services) with a left-side navigation (sidebar) so the user can switch between sections from the side.",
+      "reqIds": [
+        "REQ-22"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-update-the-add-order-flow-to-require-the-user-to-choose-an-order-type-at-entry-time-prompt-after-beside-price-and-time-sales-or-fashion-persist-this-type-with-each-order",
+      "title": "Update the Add Order flow to require the user to choose an order type at entry time (prompt after/beside price and time): “Sales” or “Fashion”. Persist this type with each order.",
+      "reqIds": [
+        "REQ-23"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-add-a-filter-control-in-analytics-dashboard-to-view-metrics-for-all-types-sales-only-or-fashion-only-ensure-all-kpi-cards-and-existing-charts-update-based-on-the-selected-type-filter-in-addition-to-the-current-time-scope-custom-date-range",
+      "title": "Add a filter control in Analytics (Dashboard) to view metrics for: All types, Sales only, or Fashion only; ensure all KPI cards and existing charts update based on the selected type filter in addition to the current time scope/custom date range.",
+      "reqIds": [
+        "REQ-25"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-add-an-analytics-metric-and-visualization-that-shows-which-order-type-is-booked-more-within-the-currently-selected-dashboard-period-time-scope-custom-range-and-selected-type-filter-context-including-a-simple-chart-of-counts-by-type",
+      "title": "Add an analytics metric and visualization that shows which order type is booked more within the currently selected Dashboard period (time scope/custom range) and selected type filter context, including a simple chart of counts by type.",
+      "reqIds": [
+        "REQ-26"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-ensure-users-can-always-find-an-obvious-entry-point-to-add-upload-order-data-by-adding-a-prominent-call-to-action-on-the-analytics-dashboard-that-navigates-to-the-orders-section-where-the-add-new-order-form-lives-use-clear-english-text-such-as-add-order-add-data",
+      "title": "Ensure users can always find an obvious entry point to add/upload order data by adding a prominent call-to-action on the Analytics Dashboard that navigates to the Orders section (where the Add New Order form lives). Use clear English text such as \"Add Order\" / \"Add Data\".",
+      "reqIds": [
+        "REQ-27"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-prevent-the-orders-screen-from-appearing-broken-when-the-user-is-not-authenticated-or-lacks-permissions-by-detecting-unauthorized-errors-from-orders-queries-mutations-and-showing-a-clear-english-guidance-state-e-g-you-are-not-signed-in-sign-in-to-add-and-view-orders-instead-of-only-a-generic-error",
+      "title": "Prevent the Orders screen from appearing \"broken\" when the user is not authenticated or lacks permissions by detecting unauthorized errors from orders queries/mutations and showing a clear English guidance state (e.g., \"You are not signed in. Sign in to add and view orders.\") instead of only a generic error.",
+      "reqIds": [
+        "REQ-28"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-add-a-top-level-react-error-boundary-or-equivalent-safe-global-error-handling-so-that-any-unexpected-runtime-error-does-not-hide-the-add-upload-data-ui-instead-render-a-fallback-screen-with-an-english-error-summary-and-a-refresh-action",
+      "title": "Add a top-level React error boundary (or equivalent safe global error handling) so that any unexpected runtime error does not hide the \"add/upload data\" UI; instead render a fallback screen with an English error summary and a refresh action.",
+      "reqIds": [
+        "REQ-29"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-ensure-the-backend-actor-interface-used-by-the-frontend-remains-compatible-with-the-motoko-canister-for-add-order-listing-so-that-addorder-and-order-listing-do-not-fail-due-to-candid-type-mismatches-update-backend-and-generated-declarations-as-needed-so-the-frontend-can-successfully-decode-responses",
+      "title": "Ensure the backend actor interface used by the frontend remains compatible with the Motoko canister for add/order listing so that addOrder and order listing do not fail due to Candid/type mismatches; update backend and generated declarations as needed so the frontend can successfully decode responses.",
+      "reqIds": [
+        "REQ-30"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-add-a-clear-always-visible-add-upload-data-entry-point-on-the-analytics-dashboard-that-navigates-the-user-to-the-orders-section-where-they-can-add-orders-including-fashion-orders-with-amount-and-date-time",
+      "title": "Add a clear, always-visible \"Add / Upload Data\" entry point on the Analytics Dashboard that navigates the user to the Orders section where they can add orders, including Fashion orders with amount and date/time.",
+      "reqIds": [
+        "REQ-31"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-fix-the-error-that-appears-under-the-time-period-controls-on-the-analytics-dashboard-so-the-time-period-section-never-renders-an-error-state-due-to-invalid-unsupported-time-scope-values-or-ui-state-transitions-including-when-custom-date-range-is-active",
+      "title": "Fix the error that appears under the \"Time Period\" controls on the Analytics Dashboard so the Time Period section never renders an error state due to invalid/unsupported time-scope values or UI state transitions (including when custom date range is active).",
+      "reqIds": [
+        "REQ-32"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-update-the-add-new-order-form-so-the-order-type-options-are-renamed-in-the-ui-replace-the-displayed-label-sales-with-services-and-replace-the-displayed-label-fashion-with-fashion-items-including-the-dropdown-placeholder-and-any-helper-description-text-in-the-add-new-order-card",
+      "title": "Update the Add New Order form so the order type options are renamed in the UI: replace the displayed label \"Sales\" with \"Services\" and replace the displayed label \"Fashion\" with \"Fashion Items\", including the dropdown placeholder and any helper/description text in the Add New Order card.",
+      "reqIds": [
+        "REQ-33"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-update-all-order-type-user-facing-text-across-the-app-to-use-the-new-labels-while-keeping-underlying-stored-values-unchanged-order-type-formatting-in-the-orders-table-the-analytics-type-filter-dropdown-and-the-orders-by-type-chart-labels-descriptions-including-highlighted-text",
+      "title": "Update all order-type user-facing text across the app to use the new labels while keeping underlying stored values unchanged: order type formatting in the Orders table, the Analytics type filter dropdown, and the Orders-by-Type chart labels/descriptions (including highlighted text).",
+      "reqIds": [
+        "REQ-34"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-fix-the-analytics-dashboard-so-the-time-period-section-never-displays-an-error-state-message-under-it-due-to-invalid-unsupported-time-scope-values-or-ui-state-transitions-including-when-a-custom-date-range-is-active-all-user-facing-text-related-to-this-state-must-be-in-english",
+      "title": "Fix the Analytics Dashboard so the \"Time Period\" section never displays an error state/message under it due to invalid/unsupported time-scope values or UI state transitions (including when a custom date range is active). All user-facing text related to this state must be in English.",
+      "reqIds": [
+        "REQ-35"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-add-a-lightweight-regression-check-in-the-analytics-ui-flow-to-ensure-timescopecontrols-always-receives-a-valid-tab-value-and-never-causes-react-ui-runtime-warnings-or-exceptions-during-re-renders-e-g-by-ensuring-sanitization-is-applied-at-boundaries-where-scope-is-read-changed",
+      "title": "Add a lightweight regression check in the Analytics UI flow to ensure TimeScopeControls always receives a valid tab value and never causes React/UI runtime warnings or exceptions during re-renders (e.g., by ensuring sanitization is applied at boundaries where scope is read/changed).",
+      "reqIds": [
+        "REQ-36"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-update-the-ui-so-the-error-message-currently-rendering-in-the-selected-paragraph-element-html-1-body-1-div-1-div-1-div-1-main-1-div-1-div-2-div-2-div-1-div-1-p-1-no-longer-appears-during-normal-analytics-dashboard-interactions-e-g-switching-time-periods-enabling-disabling-custom-date-range-and-re-renders-only-change-what-is-necessary-to-prevent-this-specific-error-text-from-showing-in-that-location-keep-all-user-facing-text-in-english",
+      "title": "Update the UI so the error message currently rendering in the selected paragraph element (/html[1]/body[1]/div[1]/div[1]/div[1]/main[1]/div[1]/div[2]/div[2]/div[1]/div[1]/p[1]) no longer appears during normal Analytics Dashboard interactions (e.g., switching time periods, enabling/disabling custom date range, and re-renders). Only change what is necessary to prevent this specific error text from showing in that location; keep all user-facing text in English.",
+      "reqIds": [
+        "REQ-37"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-add-a-new-top-level-navigation-section-labeled-services-in-the-existing-sidebar-mobile-navigation-and-allow-users-to-switch-between-dashboard-orders-and-services-without-errors",
+      "title": "Add a new top-level navigation section labeled \"Services\" in the existing sidebar/mobile navigation, and allow users to switch between Dashboard, Orders, and Services without errors.",
+      "reqIds": [
+        "REQ-38"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-implement-the-services-page-ui-in-frontend-src-features-services-servicesview-tsx-with-two-service-cards-using-english-headings-and-short-english-descriptions-services-and-fashion-items",
+      "title": "Implement the Services page UI in frontend/src/features/services/ServicesView.tsx with two service cards using English headings and short English descriptions: \"Services\" and \"Fashion Items\".",
+      "reqIds": [
+        "REQ-39"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-wire-the-services-view-into-the-main-app-shell-so-it-renders-when-the-services-section-is-active-keeping-all-user-facing-text-in-english",
+      "title": "Wire the Services view into the main app shell so it renders when the Services section is active, keeping all user-facing text in English.",
+      "reqIds": [
+        "REQ-40"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-fix-the-analytics-dashboard-order-type-filter-so-selecting-all-types-or-switching-between-types-never-renders-an-error-message-under-the-filter-control-and-the-dashboard-continues-to-load-update-analytics-normally",
+      "title": "Fix the Analytics Dashboard Order Type filter so selecting \"All Types\" (or switching between types) never renders an error message under the filter control, and the dashboard continues to load/update analytics normally.",
+      "reqIds": [
+        "REQ-41"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-ensure-the-order-type-selector-uses-stable-string-based-select-values-in-the-ui-layer-and-correctly-maps-them-to-the-backend-ordertype-when-applying-the-filter-so-the-selector-does-not-pass-non-string-values-into-the-select-component",
+      "title": "Ensure the Order Type selector uses stable, string-based select values in the UI layer and correctly maps them to the backend OrderType when applying the filter, so the selector does not pass non-string values into the Select component.",
+      "reqIds": [
+        "REQ-42"
+      ],
+      "version": 1
+    }
+  ],
+  "new_feature_requests": [
+    {
+      "id": "AR-1",
+      "summary": "Price Demand Analysis: store each order amount (with date/time) and compute most common order amount plus frequency counts, price-range grouping, graphs, and daily/weekly comparisons.",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-2",
+      "summary": "Create backend data model and persistence to store order entries containing: timestamp (date+time) and order amount (as integer minor units, e.g., INR rupees as whole number). Provide CRUD endpoints needed by the frontend: add order, list orders (with optional date-range filter), and delete order (by id).",
+      "reqIds": [
+        "REQ-1"
+      ],
+      "status": "pending"
+    },
+    {
+      "id": "AR-3",
+      "summary": "Implement backend analytics functions that compute price-demand metrics from stored orders: (1) frequency count by exact amount, (2) most common order amount (mode) with its count, (3) grouped frequency by price ranges (default buckets: 0–200, 201–400, 401–600 in INR), (4) daily/weekly/monthly most common amount for current period and previous period, and (5) peak day-of-week and peak time window based on order timestamps.",
+      "reqIds": [
+        "REQ-2"
+      ],
+      "status": "pending"
+    },
+    {
+      "id": "AR-4",
+      "summary": "Add a custom date-range filter (from/to) so users can select which time window to view and have the dashboard graphs/analytics update accordingly.",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-5",
+      "summary": "Add app branding: display the app name 'Zenture Data' and include an app logo in the UI (header/login/splash as applicable).",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-6",
+      "summary": "Add dashboard export: a single 'Download PDF' button that exports an analytics report including sales summary, all graphs, and underlying data for the selected date range.",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-7",
+      "summary": "Add a 'Date vs Orders' graph (orders count by date) to show daily order trends; update automatically with filters/date range and order add/delete.",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-8",
+      "summary": "Add KPI: Daily Total Sales (₹) for the selected day/date range (e.g., today's total sales).",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-9",
+      "summary": "Add 'Today vs Yesterday' comparison metric to indicate whether demand increased or decreased versus yesterday (and show the delta).",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-10",
+      "summary": "Fix the backend `addOrder` method so its declared return type matches the actual value returned, and ensure the Candid interface used by the frontend matches the Motoko implementation so the frontend can successfully decode the `addOrder` response.",
+      "reqIds": [
+        "REQ-14"
+      ],
+      "status": "pending"
+    },
+    {
+      "id": "AR-11",
+      "summary": "Fix the backend date-range query implementation (`findByDateRange`) to build and return the filtered order list correctly using appropriate Motoko collection APIs (avoid using list mutation patterns that are not supported by the imported List module).",
+      "reqIds": [
+        "REQ-15"
+      ],
+      "status": "pending"
+    },
+    {
+      "id": "AR-12",
+      "summary": "Generate app branding image assets from the user-uploaded logo image (zentrue-1.webp) and add them as static files under frontend/public/assets/generated using the filenames already referenced by the app.",
+      "reqIds": [
+        "REQ-18"
+      ],
+      "status": "pending"
+    },
+    {
+      "id": "AR-13",
+      "summary": "Ensure the app header logo and browser favicon use the newly generated assets without changing user-facing branding text (English) such as the app name \"Zenture Data\".",
+      "reqIds": [
+        "REQ-19"
+      ],
+      "status": "pending"
+    },
+    {
+      "id": "AR-15",
+      "summary": "Add a required category/type field to each order at entry time (prompt user to choose Sales vs Fashion when uploading price/time), persist it with the order, and add analytics filtering by category plus a metric/chart showing which category is booked more within the selected date range.",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-18",
+      "summary": "Extend backend query capabilities so the frontend can request orders filtered by date range (existing) and optionally by order type (Sales/Fashion).",
+      "reqIds": [
+        "REQ-24"
+      ],
+      "status": "pending"
+    },
+    {
+      "id": "AR-19",
+      "summary": "Add/restore a visible \"Upload/Add Data\" option/entry point so users can add Fashion orders with amount and timestamp (kb hua), using the existing order-type (Sales/Fashion) field.",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-20",
+      "summary": "Rename the order type options in the Add New Order flow: replace \"Sales\" with \"Services\" and replace \"Fashion\" with \"Fashion Items\" (update all relevant UI labels/filters/analytics displays accordingly).",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-23",
+      "summary": "Fix the orders query invocation used by analytics so the backend method `findByDateRangeAndType(from, to, orderType)` is called with correctly encoded optional parameters (from/to/type), and does not error when the type filter is not set (\"All Types\").",
+      "reqIds": [
+        "REQ-43"
+      ],
+      "status": "pending"
+    }
+  ],
+  "gameProjectType": "none",
+  "projectName": "Order Demand Insights",
+  "clarification_mode": "instant",
+  "clarification_rounds": 0
+}

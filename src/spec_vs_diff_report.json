@@ -1,0 +1,33 @@
+{
+  "kind": "spec_vs_diff_report",
+  "version": "1.0",
+  "generatedAt": "2026-02-17T13:19:08.112Z",
+  "summary": "Implemented a string-based UI Order Type selector (\"all\"/\"sales\"/\"fashion\") and mapped it to backend `OrderType` at the AnalyticsDashboard boundary, which should prevent non-string Select values and reduce UI errors when toggling. However, the diff summary does not show any change to the underlying orders query invocation/encoding for `findByDateRangeAndType(from, to, orderType)` when the type filter is unset, so the backend optional-parameter encoding fix cannot be confirmed.",
+  "missing_requirements": [
+    {
+      "id": "REQ-43",
+      "requirement": "Fix the orders query invocation used by analytics so the backend method `findByDateRangeAndType(from, to, orderType)` is called with correctly encoded optional parameters (from/to/type), and does not error when the type filter is not set (\"All Types\").",
+      "reason": "The provided diff summary only shows changes in `AnalyticsDashboard.tsx` and `TypeFilterControls.tsx` (plus metadata files). There is no evidence of modifications to the analytics data fetching layer (e.g., `useAnalytics.ts` / orders query call) that would ensure correct optional parameter encoding when `orderType` is not set.",
+      "evidence": [
+        "frontend/src/features/analytics/AnalyticsDashboard.tsx",
+        "frontend/src/features/analytics/TypeFilterControls.tsx"
+      ]
+    }
+  ],
+  "hallucinated_features": [
+    {
+      "description": "Added/expanded time-scope guarding and behavior that prevents scope changes while a custom date range is active (including state coercion via `guardTimeScope` and an early return in `handleScopeChange`).",
+      "reason": "The BuildRequest is specifically about fixing the Order Type filter error and correct type/value mapping + backend query encoding; it does not request changes to time-scope behavior or adding guards for scope transitions related to custom date ranges.",
+      "evidence": [
+        "frontend/src/features/analytics/AnalyticsDashboard.tsx"
+      ]
+    }
+  ],
+  "confidence": 0.64,
+  "changed_files": [
+    "frontend-file-summaries.txt",
+    "frontend/src/features/analytics/AnalyticsDashboard.tsx",
+    "frontend/src/features/analytics/TypeFilterControls.tsx",
+    "project_state.json"
+  ]
+}

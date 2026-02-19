@@ -1,0 +1,71 @@
+{
+  "kind": "build_request",
+  "title": "Fix Analytics 'All Types' order type filter error",
+  "projectName": "Zenture Data",
+  "priority": "high",
+  "requirements": [
+    {
+      "id": "REQ-41",
+      "text": "Fix the Analytics Dashboard Order Type filter so selecting \"All Types\" (or switching between types) never renders an error message under the filter control, and the dashboard continues to load/update analytics normally.",
+      "target": "frontend",
+      "source": {
+        "messageIds": [
+          "msg-3"
+        ],
+        "quotes": [
+          "order types all types me niche error dikha rha h"
+        ]
+      },
+      "acceptanceCriteria": [
+        "In the Analytics Dashboard, selecting \"All Types\" does not produce any visible error message under/near the Order Type selector.",
+        "Switching between \"All Types\", \"Services\", and \"Fashion Items\" does not throw runtime errors and does not show React error text in the UI.",
+        "Analytics KPIs and charts refresh to reflect the selected type filter (or no type filter for \"All Types\").",
+        "All user-facing text remains in English."
+      ]
+    },
+    {
+      "id": "REQ-42",
+      "text": "Ensure the Order Type selector uses stable, string-based select values in the UI layer and correctly maps them to the backend OrderType when applying the filter, so the selector does not pass non-string values into the Select component.",
+      "target": "frontend",
+      "source": {
+        "messageIds": [
+          "msg-3"
+        ]
+      },
+      "acceptanceCriteria": [
+        "The Order Type dropdown uses string values (e.g., \"all\", \"sales\", \"fashion\") for SelectItem/value handling.",
+        "Selecting \"Services\" applies the backend Sales type; selecting \"Fashion Items\" applies the backend Fashion type; selecting \"All Types\" applies no type filter.",
+        "No UI error message appears under the selector during normal interaction."
+      ]
+    },
+    {
+      "id": "REQ-43",
+      "text": "Fix the orders query invocation used by analytics so the backend method `findByDateRangeAndType(from, to, orderType)` is called with correctly encoded optional parameters (from/to/type), and does not error when the type filter is not set (\"All Types\").",
+      "target": "frontend",
+      "source": {
+        "messageIds": [
+          "msg-3"
+        ]
+      },
+      "acceptanceCriteria": [
+        "When the Order Type filter is \"All Types\", the orders query successfully returns results (or an empty list) without throwing a decoding/encoding error.",
+        "When a specific type is selected, the orders query successfully returns only orders of that type without throwing a decoding/encoding error.",
+        "No error state is displayed solely due to toggling the Order Type filter."
+      ]
+    }
+  ],
+  "constraints": [
+    "Do not edit files under frontend/src/components/ui (compose existing shadcn components instead).",
+    "Do not edit immutable hook entrypoints listed in SYSTEM_CONTEXT (e.g., frontend/src/hooks/useActor.ts, frontend/src/hooks/useInternetIdentity.ts, frontend/src/main.tsx).",
+    "Keep all user-facing text in English."
+  ],
+  "nonGoals": [
+    "Adding new analytics metrics or new charts.",
+    "Changing backend access control rules or authentication behavior.",
+    "UI redesign unrelated to preventing the Order Type filter error."
+  ],
+  "imageRequirements": {
+    "required": [],
+    "edits": []
+  }
+}

@@ -1,0 +1,64 @@
+{
+  "kind": "coverage_report",
+  "version": "1.0",
+  "generatedAt": "2026-02-17T13:19:08.115Z",
+  "sources": {
+    "buildRequest": true,
+    "implementationPlan": true
+  },
+  "requirements": {
+    "total": 3,
+    "implemented": 2,
+    "items": [
+      {
+        "id": "REQ-41",
+        "summary": "Fix the Analytics Dashboard Order Type filter so selecting \"All Types\" (or switching between types) never renders an error message under the filter control, and the dashboard continues to load/update analytics normally.",
+        "status": "implemented",
+        "plannedFiles": [
+          "frontend/src/features/analytics/AnalyticsDashboard.tsx",
+          "frontend/src/features/analytics/TypeFilterControls.tsx",
+          "frontend/src/features/analytics/useAnalytics.ts"
+        ],
+        "matchedFiles": [
+          "frontend/src/features/analytics/AnalyticsDashboard.tsx",
+          "frontend/src/features/analytics/TypeFilterControls.tsx"
+        ]
+      },
+      {
+        "id": "REQ-42",
+        "summary": "Ensure the Order Type selector uses stable, string-based select values in the UI layer and correctly maps them to the backend OrderType when applying the filter, so the selector does not pass non-string values into the Select component.",
+        "status": "implemented",
+        "plannedFiles": [
+          "frontend/src/features/analytics/TypeFilterControls.tsx",
+          "frontend/src/features/analytics/AnalyticsDashboard.tsx"
+        ],
+        "matchedFiles": [
+          "frontend/src/features/analytics/TypeFilterControls.tsx",
+          "frontend/src/features/analytics/AnalyticsDashboard.tsx"
+        ]
+      },
+      {
+        "id": "REQ-43",
+        "summary": "Fix the orders query invocation used by analytics so the backend method `findByDateRangeAndType(from, to, orderType)` is called with correctly encoded optional parameters (from/to/type), and does not error when the type filter is not set (\"All Types\").",
+        "status": "missing",
+        "plannedFiles": [
+          "frontend/src/features/orders/useOrders.ts",
+          "frontend/src/features/analytics/useAnalytics.ts"
+        ],
+        "matchedFiles": []
+      }
+    ]
+  },
+  "changedFiles": [
+    "build-request.json",
+    "feature_evidence.json",
+    "frontend-file-summaries.txt",
+    "frontend-implementation-plan.json",
+    "frontend/src/features/analytics/AnalyticsDashboard.tsx",
+    "frontend/src/features/analytics/TypeFilterControls.tsx",
+    "project_state.json",
+    "scratch/component-selection.json",
+    "spec.md",
+    "spec_vs_diff_report.json"
+  ]
+}
