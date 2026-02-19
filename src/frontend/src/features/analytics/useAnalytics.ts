@@ -1,4 +1,6 @@
-import { useMemo } from 'react';
+import { useMemo, useEffect } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
+import { useInternetIdentity } from '@/hooks/useInternetIdentity';
 import { useOrders } from '../orders/useOrders';
 import { computeAnalytics } from './computeAnalytics';
 import { guardTimeScope } from './timeScopeGuards';
@@ -11,6 +13,8 @@ export function useAnalytics(
   customTo: Date | null = null,
   orderType: OrderType | null = null
 ) {
+  const { identity } = useInternetIdentity();
+  const queryClient = useQueryClient();
   const hasCustomRange = customFrom !== null || customTo !== null;
 
   const fromTimestamp = customFrom
@@ -25,6 +29,15 @@ export function useAnalytics(
     hasCustomRange ? toTimestamp : null,
     orderType
   );
+
+  // Refetch orders when authentication state changes from unauthenticated to authenticated
+  useEffect(() => {
+    const isAuthenticated = !!identity && !identity.getPrincipal().isAnonymous();
+    if (isAuthenticated) {
+      // Invalidate and refetch orders queries when user logs in
+      queryClient.invalidateQueries({ queryKey: ['orders'] });
+    }
+  }, [identity, queryClient]);
 
   const analytics = useMemo(() => {
     if (!orders || orders.length === 0) {

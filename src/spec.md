@@ -1,11 +1,11 @@
 # Specification
 
 ## Summary
-**Goal:** Fix the Analytics Dashboard Order Type filter so selecting “All Types” (and switching between types) never shows an error and analytics continue to load/update normally.
+**Goal:** Fix authentication error preventing users from accessing the Analytics Dashboard on production.
 
 **Planned changes:**
-- Update the Order Type selector to use stable string values in the UI (e.g., “all”, “sales”, “fashion”) and map them correctly to the backend OrderType.
-- Ensure selecting “All Types” applies no type filter and does not pass non-string/invalid values into the Select component.
-- Fix the analytics orders query invocation so `findByDateRangeAndType(from, to, orderType)` is called with correctly encoded optional parameters and does not error when type is unset.
+- Resolve "Unauthorized: Only users can query orders" error on Analytics Dashboard
+- Ensure Internet Identity authentication state persists correctly after page refresh
+- Add clear error handling with user guidance when authentication is required
 
-**User-visible outcome:** Users can select “All Types”, “Services”, or “Fashion Items” on the Analytics Dashboard without any UI error message under the filter, and KPIs/charts refresh correctly for the chosen filter.
+**User-visible outcome:** Users can successfully access and view the Analytics Dashboard without authorization errors, with clear feedback if login is required.

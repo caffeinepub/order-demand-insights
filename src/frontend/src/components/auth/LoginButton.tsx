@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button';
 import { LogIn, LogOut, Loader2 } from 'lucide-react';
 
 export function LoginButton() {
-  const { login, clear, loginStatus, identity } = useInternetIdentity();
+  const { login, clear, loginStatus, identity, isInitializing } = useInternetIdentity();
   const queryClient = useQueryClient();
 
   const isAuthenticated = !!identity && !identity.getPrincipal().isAnonymous();
@@ -28,6 +28,16 @@ export function LoginButton() {
       }
     }
   };
+
+  // Show loading state during initialization to prevent button flash
+  if (isInitializing) {
+    return (
+      <Button variant="outline" size="sm" disabled>
+        <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+        Loading...
+      </Button>
+    );
+  }
 
   return (
     <Button

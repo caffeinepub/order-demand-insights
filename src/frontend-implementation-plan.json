@@ -1,74 +1,73 @@
 {
   "kind": "implementation_plan",
   "version": "1.0",
-  "title": "Fix Analytics Order Type filter 'All Types' error and optional encoding",
+  "title": "Fix Authentication Error on Analytics Dashboard",
   "requirements": [
     {
-      "id": "REQ-41",
-      "summary": "Prevent visible UI/runtime errors when selecting \"All Types\" or switching order types while keeping analytics loading and refreshing normally.",
+      "id": "REQ-1",
+      "summary": "Resolve 'Unauthorized: Only users can query orders' error on Analytics Dashboard by ensuring proper authentication state before data fetching",
       "acceptanceCriteria": [
-        "In the Analytics Dashboard, selecting \"All Types\" does not produce any visible error message under/near the Order Type selector.",
-        "Switching between \"All Types\", \"Services\", and \"Fashion Items\" does not throw runtime errors and does not show React error text in the UI.",
-        "Analytics KPIs and charts refresh to reflect the selected type filter (or no type filter for \"All Types\").",
-        "All user-facing text remains in English."
+        "Users can successfully load the Analytics Dashboard without authorization errors",
+        "The error message 'Unauthorized: Only users can query orders' no longer appears",
+        "Orders data is fetched and displayed correctly after authentication"
       ],
       "file_operations": [
         {
           "path": "frontend/src/features/analytics/AnalyticsDashboard.tsx",
           "operation": "modify",
-          "description": "Refactor analytics type-filter state to be UI-string based (e.g., \"all\" | \"sales\" | \"fashion\") and map it to backend OrderType | null only at the data-fetch boundary so switching types never creates invalid values that trigger UI errors."
-        },
-        {
-          "path": "frontend/src/features/analytics/TypeFilterControls.tsx",
-          "operation": "modify",
-          "description": "Update the Order Type selector to accept/emit stable string values and remove any possibility of passing non-string values into the Select component; use the shadcn-ui Select component for the dropdown behavior. Verify the component's usage instructions before implementing."
+          "description": "Wrap the entire dashboard content in OrdersAccessGate to ensure user authentication before attempting to fetch orders data. Move the OrdersAccessGate usage from individual features to the top-level dashboard component to prevent unauthorized API calls."
         },
         {
           "path": "frontend/src/features/analytics/useAnalytics.ts",
           "operation": "modify",
-          "description": "Adjust useAnalytics to accept the mapped backend OrderType | null (derived from the UI-string filter) and ensure analytics recompute/refetch behavior remains correct when the filter toggles, including \"All Types\"."
+          "description": "Add authentication state checks to prevent query execution when user is not authenticated. Use the identity from useInternetIdentity hook to conditionally enable the orders query. Ensure the query does not execute until both actor is available and user is authenticated."
         }
       ]
     },
     {
-      "id": "REQ-42",
-      "summary": "Use stable, string-based Select values in the UI and map them correctly to backend OrderType when applying the analytics filter.",
+      "id": "REQ-2",
+      "summary": "Ensure Internet Identity authentication state persists correctly after production deployment and page refresh",
       "acceptanceCriteria": [
-        "The Order Type dropdown uses string values (e.g., \"all\", \"sales\", \"fashion\") for SelectItem/value handling.",
-        "Selecting \"Services\" applies the backend Sales type; selecting \"Fashion Items\" applies the backend Fashion type; selecting \"All Types\" applies no type filter.",
-        "No UI error message appears under the selector during normal interaction."
+        "User authentication state is maintained across page refreshes",
+        "Login button correctly reflects authentication status",
+        "Actor instance uses authenticated identity when user is logged in"
       ],
       "file_operations": [
         {
-          "path": "frontend/src/features/analytics/TypeFilterControls.tsx",
+          "path": "frontend/src/components/auth/LoginButton.tsx",
           "operation": "modify",
-          "description": "Change TypeFilterControls props to use a string union for value/onChange (\"all\" | \"sales\" | \"fashion\"), render SelectItem values strictly as those strings, and keep all labels in English; use shadcn-ui Select for consistent behavior. Verify the component's usage instructions before implementing."
+          "description": "Add initialization check to prevent premature logout state display. Ensure the button waits for the identity loading process to complete before rendering logged-out state. Add proper loading state handling for the initial authentication check on mount."
         },
+        {
+          "path": "frontend/src/features/orders/OrdersAccessGate.tsx",
+          "operation": "modify",
+          "description": "Enhance the gate component to properly handle authentication loading states. Add explicit checks for identity loading completion before showing the unauthenticated state. Prevent flashing of login prompts during initial authentication restoration from storage."
+        }
+      ]
+    },
+    {
+      "id": "REQ-3",
+      "summary": "Add proper error handling and user feedback when authentication fails or is required",
+      "acceptanceCriteria": [
+        "Clear error message guides users to log in when authentication is required",
+        "Retry button allows users to retry the operation after logging in",
+        "Error state does not persist after successful authentication"
+      ],
+      "file_operations": [
         {
           "path": "frontend/src/features/analytics/AnalyticsDashboard.tsx",
           "operation": "modify",
-          "description": "Implement the mapping layer: UI value \"sales\" -> backend OrderType.sales, \"fashion\" -> backend OrderType.fashion, and \"all\" -> null; pass only the mapped backend value into useAnalytics."
-        }
-      ]
-    },
-    {
-      "id": "REQ-43",
-      "summary": "Ensure analytics orders querying calls findByDateRangeAndType with correctly encoded optional parameters so \"All Types\" (no type filter) never causes encoding/decoding errors.",
-      "acceptanceCriteria": [
-        "When the Order Type filter is \"All Types\", the orders query successfully returns results (or an empty list) without throwing a decoding/encoding error.",
-        "When a specific type is selected, the orders query successfully returns only orders of that type without throwing a decoding/encoding error.",
-        "No error state is displayed solely due to toggling the Order Type filter."
-      ],
-      "file_operations": [
+          "description": "Enhance error handling in the AsyncState wrapper to detect authorization errors using isUnauthorizedError utility. When an auth error is detected, display a user-friendly message prompting login instead of the raw backend error. Add a retry mechanism that re-fetches data after successful authentication."
+        },
         {
-          "path": "frontend/src/features/orders/useOrders.ts",
+          "path": "frontend/src/components/AsyncState.tsx",
           "operation": "modify",
-          "description": "Update the orders query invocation used by analytics to encode optional from/to/orderType consistently for the backend call (including the \"no filter\" case) and to avoid passing undefined; ensure the query remains stable across rapid filter changes."
+          "description": "Add special handling for authentication errors. When isUnauthorizedError returns true, render a custom authentication prompt with a login action instead of the generic error message. Include logic to automatically retry the failed operation after successful authentication by listening to authentication state changes."
         },
         {
           "path": "frontend/src/features/analytics/useAnalytics.ts",
           "operation": "modify",
-          "description": "Ensure the values forwarded into useOrders for from/to/type are normalized for the \"All Types\" path (no type filter) and do not trigger encoding/decoding errors during refetches."
+          "description": "Add query invalidation logic that triggers when authentication state changes from unauthenticated to authenticated. Use useEffect to watch the identity state and refetch orders data automatically after successful login, ensuring cached error states are cleared."
         }
       ]
     }

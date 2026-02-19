@@ -1,33 +1,41 @@
 {
   "kind": "spec_vs_diff_report",
   "version": "1.0",
-  "generatedAt": "2026-02-17T13:19:08.112Z",
-  "summary": "Implemented a string-based UI Order Type selector (\"all\"/\"sales\"/\"fashion\") and mapped it to backend `OrderType` at the AnalyticsDashboard boundary, which should prevent non-string Select values and reduce UI errors when toggling. However, the diff summary does not show any change to the underlying orders query invocation/encoding for `findByDateRangeAndType(from, to, orderType)` when the type filter is unset, so the backend optional-parameter encoding fix cannot be confirmed.",
-  "missing_requirements": [
-    {
-      "id": "REQ-43",
-      "requirement": "Fix the orders query invocation used by analytics so the backend method `findByDateRangeAndType(from, to, orderType)` is called with correctly encoded optional parameters (from/to/type), and does not error when the type filter is not set (\"All Types\").",
-      "reason": "The provided diff summary only shows changes in `AnalyticsDashboard.tsx` and `TypeFilterControls.tsx` (plus metadata files). There is no evidence of modifications to the analytics data fetching layer (e.g., `useAnalytics.ts` / orders query call) that would ensure correct optional parameter encoding when `orderType` is not set.",
-      "evidence": [
-        "frontend/src/features/analytics/AnalyticsDashboard.tsx",
-        "frontend/src/features/analytics/TypeFilterControls.tsx"
-      ]
-    }
-  ],
+  "generatedAt": "2026-02-19T13:23:55.565Z",
+  "summary": "The diff implements all three requirements from the BuildRequest. REQ-1 is addressed by adding authentication checks in useOrders that prevent unauthorized queries. REQ-2 is addressed by adding authentication state invalidation/refetch logic in useAnalytics when identity changes, and improved initialization handling in LoginButton. REQ-3 is addressed by comprehensive error handling in OrdersAccessGate with clear user guidance and retry capability.",
+  "missing_requirements": [],
   "hallucinated_features": [
     {
-      "description": "Added/expanded time-scope guarding and behavior that prevents scope changes while a custom date range is active (including state coercion via `guardTimeScope` and an early return in `handleScopeChange`).",
-      "reason": "The BuildRequest is specifically about fixing the Order Type filter error and correct type/value mapping + backend query encoding; it does not request changes to time-scope behavior or adding guards for scope transitions related to custom date ranges.",
+      "description": "Added isUnauthorizedError utility function (referenced in OrdersAccessGate but implementation not shown in diff)",
+      "reason": "The OrdersAccessGate.tsx imports and uses isUnauthorizedError function to detect authorization errors, but this utility is not part of the BuildRequest requirements and its implementation file is not shown in the diff",
       "evidence": [
-        "frontend/src/features/analytics/AnalyticsDashboard.tsx"
+        "frontend/src/features/orders/OrdersAccessGate.tsx"
+      ]
+    },
+    {
+      "description": "Added isInitializing state handling in LoginButton with loading UI",
+      "reason": "The BuildRequest does not explicitly request a loading state during initialization, though this could be considered a reasonable implementation detail for REQ-2's 'correctly reflects authentication status' acceptance criterion",
+      "evidence": [
+        "frontend/src/components/auth/LoginButton.tsx"
+      ]
+    },
+    {
+      "description": "Added query client clear on logout in LoginButton",
+      "reason": "Clearing cached data on logout is not mentioned in the BuildRequest requirements or acceptance criteria, though it is a reasonable security practice",
+      "evidence": [
+        "frontend/src/components/auth/LoginButton.tsx"
       ]
     }
   ],
-  "confidence": 0.64,
+  "confidence": 0.85,
   "changed_files": [
+    "backend/main.mo",
     "frontend-file-summaries.txt",
+    "frontend/src/components/auth/LoginButton.tsx",
     "frontend/src/features/analytics/AnalyticsDashboard.tsx",
-    "frontend/src/features/analytics/TypeFilterControls.tsx",
+    "frontend/src/features/analytics/useAnalytics.ts",
+    "frontend/src/features/orders/OrdersAccessGate.tsx",
+    "frontend/src/features/orders/useOrders.ts",
     "project_state.json"
   ]
 }

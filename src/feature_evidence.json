@@ -2,11 +2,11 @@
   "kind": "feature_evidence_report",
   "features": [
     {
-      "featureId": "feature-fix-the-analytics-dashboard-order-type-filter-so-selecting-all-types-or-switching-between-types-never-renders-an-error-message-under-the-filter-control-and-the-dashboard-continues-to-load-update-analytics-normally",
-      "featureTitle": "Fix the Analytics Dashboard Order Type filter so selecting \"All Types\" (or switching between types) never renders an error message under the filter control, and the dashboard continues to load/update analytics normally.",
+      "featureId": "feature-resolve-the-unauthorized-only-users-can-query-orders-error-that-appears-when-users-try-to-access-the-analytics-dashboard-on-the-production-version",
+      "featureTitle": "Resolve the 'Unauthorized: Only users can query orders' error that appears when users try to access the Analytics Dashboard on the production version",
       "files": [
         "frontend/src/features/analytics/AnalyticsDashboard.tsx",
-        "frontend/src/features/analytics/TypeFilterControls.tsx"
+        "frontend/src/features/analytics/useAnalytics.ts"
       ],
       "components": [
         "core-infrastructure@1.0.2",
@@ -17,16 +17,16 @@
         "authorization@4.0.0"
       ],
       "testIds": [
-        "REQ-41"
+        "REQ-1"
       ],
       "confidence": "high"
     },
     {
-      "featureId": "feature-ensure-the-order-type-selector-uses-stable-string-based-select-values-in-the-ui-layer-and-correctly-maps-them-to-the-backend-ordertype-when-applying-the-filter-so-the-selector-does-not-pass-non-string-values-into-the-select-component",
-      "featureTitle": "Ensure the Order Type selector uses stable, string-based select values in the UI layer and correctly maps them to the backend OrderType when applying the filter, so the selector does not pass non-string values into the Select component.",
+      "featureId": "feature-ensure-internet-identity-authentication-state-persists-correctly-after-production-deployment-and-page-refresh",
+      "featureTitle": "Ensure Internet Identity authentication state persists correctly after production deployment and page refresh",
       "files": [
-        "frontend/src/features/analytics/AnalyticsDashboard.tsx",
-        "frontend/src/features/analytics/TypeFilterControls.tsx"
+        "frontend/src/components/auth/LoginButton.tsx",
+        "frontend/src/features/orders/OrdersAccessGate.tsx"
       ],
       "components": [
         "core-infrastructure@1.0.2",
@@ -37,7 +37,27 @@
         "authorization@4.0.0"
       ],
       "testIds": [
-        "REQ-42"
+        "REQ-2"
+      ],
+      "confidence": "high"
+    },
+    {
+      "featureId": "feature-add-proper-error-handling-and-user-feedback-when-authentication-fails-or-is-required",
+      "featureTitle": "Add proper error handling and user feedback when authentication fails or is required",
+      "files": [
+        "frontend/src/features/analytics/AnalyticsDashboard.tsx",
+        "frontend/src/features/analytics/useAnalytics.ts"
+      ],
+      "components": [
+        "core-infrastructure@1.0.2",
+        "shadcn-ui@1.0.0",
+        "build-template-react@1.0.0",
+        "initial-app@1.0.0",
+        "github-export-icp-cli@1.0.0",
+        "authorization@4.0.0"
+      ],
+      "testIds": [
+        "REQ-3"
       ],
       "confidence": "high"
     }

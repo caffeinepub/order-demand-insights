@@ -1,5 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useActor } from '@/hooks/useActor';
+import { useInternetIdentity } from '@/hooks/useInternetIdentity';
 import type { Order, Time, OrderType } from '@/backend';
 
 // Base query key for all orders-related queries
@@ -20,6 +21,10 @@ export function useOrders(
   orderType: OrderType | null = null
 ) {
   const { actor, isFetching } = useActor();
+  const { identity } = useInternetIdentity();
+
+  // Check if user is authenticated (not anonymous)
+  const isAuthenticated = !!identity && !identity.getPrincipal().isAnonymous();
 
   return useQuery<Order[]>({
     queryKey: getOrdersQueryKey(from, to, orderType),
@@ -27,7 +32,7 @@ export function useOrders(
       if (!actor) return [];
       return actor.findByDateRangeAndType(from, to, orderType);
     },
-    enabled: !!actor && !isFetching,
+    enabled: !!actor && !isFetching && isAuthenticated,
     retry: false, // Don't retry on authorization failures
   });
 }

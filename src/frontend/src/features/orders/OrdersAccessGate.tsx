@@ -12,13 +12,19 @@ interface OrdersAccessGateProps {
 }
 
 export function OrdersAccessGate({ children }: OrdersAccessGateProps) {
-  const { identity, login, isLoggingIn } = useInternetIdentity();
+  const { identity, login, isLoggingIn, isInitializing } = useInternetIdentity();
   const { isError, error } = useOrders();
 
   const isAuthenticated = !!identity && !identity.getPrincipal().isAnonymous();
 
   // Check if the error is authorization-related
   const hasAuthError = isError && isUnauthorizedError(error);
+
+  // Wait for initialization to complete before showing unauthenticated state
+  // This prevents flashing the login prompt during initial auth restoration
+  if (isInitializing) {
+    return null;
+  }
 
   // Show auth guidance if not authenticated or if there's an auth error
   if (!isAuthenticated || hasAuthError) {

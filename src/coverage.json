@@ -1,61 +1,69 @@
 {
   "kind": "coverage_report",
   "version": "1.0",
-  "generatedAt": "2026-02-17T13:19:08.115Z",
+  "generatedAt": "2026-02-19T13:23:55.569Z",
   "sources": {
     "buildRequest": true,
     "implementationPlan": true
   },
   "requirements": {
     "total": 3,
-    "implemented": 2,
+    "implemented": 3,
     "items": [
       {
-        "id": "REQ-41",
-        "summary": "Fix the Analytics Dashboard Order Type filter so selecting \"All Types\" (or switching between types) never renders an error message under the filter control, and the dashboard continues to load/update analytics normally.",
+        "id": "REQ-1",
+        "summary": "Resolve the 'Unauthorized: Only users can query orders' error that appears when users try to access the Analytics Dashboard on the production version",
         "status": "implemented",
         "plannedFiles": [
           "frontend/src/features/analytics/AnalyticsDashboard.tsx",
-          "frontend/src/features/analytics/TypeFilterControls.tsx",
           "frontend/src/features/analytics/useAnalytics.ts"
         ],
         "matchedFiles": [
           "frontend/src/features/analytics/AnalyticsDashboard.tsx",
-          "frontend/src/features/analytics/TypeFilterControls.tsx"
+          "frontend/src/features/analytics/useAnalytics.ts"
         ]
       },
       {
-        "id": "REQ-42",
-        "summary": "Ensure the Order Type selector uses stable, string-based select values in the UI layer and correctly maps them to the backend OrderType when applying the filter, so the selector does not pass non-string values into the Select component.",
+        "id": "REQ-2",
+        "summary": "Ensure Internet Identity authentication state persists correctly after production deployment and page refresh",
         "status": "implemented",
         "plannedFiles": [
-          "frontend/src/features/analytics/TypeFilterControls.tsx",
-          "frontend/src/features/analytics/AnalyticsDashboard.tsx"
+          "frontend/src/components/auth/LoginButton.tsx",
+          "frontend/src/features/orders/OrdersAccessGate.tsx"
         ],
         "matchedFiles": [
-          "frontend/src/features/analytics/TypeFilterControls.tsx",
-          "frontend/src/features/analytics/AnalyticsDashboard.tsx"
+          "frontend/src/components/auth/LoginButton.tsx",
+          "frontend/src/features/orders/OrdersAccessGate.tsx"
         ]
       },
       {
-        "id": "REQ-43",
-        "summary": "Fix the orders query invocation used by analytics so the backend method `findByDateRangeAndType(from, to, orderType)` is called with correctly encoded optional parameters (from/to/type), and does not error when the type filter is not set (\"All Types\").",
-        "status": "missing",
+        "id": "REQ-3",
+        "summary": "Add proper error handling and user feedback when authentication fails or is required",
+        "status": "implemented",
         "plannedFiles": [
-          "frontend/src/features/orders/useOrders.ts",
+          "frontend/src/features/analytics/AnalyticsDashboard.tsx",
+          "frontend/src/components/AsyncState.tsx",
           "frontend/src/features/analytics/useAnalytics.ts"
         ],
-        "matchedFiles": []
+        "matchedFiles": [
+          "frontend/src/features/analytics/AnalyticsDashboard.tsx",
+          "frontend/src/features/analytics/useAnalytics.ts"
+        ]
       }
     ]
   },
   "changedFiles": [
+    "backend/main.mo",
     "build-request.json",
+    "caffeine.lock.json",
     "feature_evidence.json",
     "frontend-file-summaries.txt",
     "frontend-implementation-plan.json",
+    "frontend/src/components/auth/LoginButton.tsx",
     "frontend/src/features/analytics/AnalyticsDashboard.tsx",
-    "frontend/src/features/analytics/TypeFilterControls.tsx",
+    "frontend/src/features/analytics/useAnalytics.ts",
+    "frontend/src/features/orders/OrdersAccessGate.tsx",
+    "frontend/src/features/orders/useOrders.ts",
     "project_state.json",
     "scratch/component-selection.json",
     "spec.md",
